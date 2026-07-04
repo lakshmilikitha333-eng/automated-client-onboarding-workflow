@@ -1,0 +1,281 @@
+{
+  "name": "Automated Client Onboarding",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1Le98x8mzSCtI4cIXSAculU5vkImcc3F4G3k6mswG9SE",
+          "mode": "list",
+          "cachedResultName": "Client Form Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Le98x8mzSCtI4cIXSAculU5vkImcc3F4G3k6mswG9SE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 858622831,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Le98x8mzSCtI4cIXSAculU5vkImcc3F4G3k6mswG9SE/edit#gid=858622831"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        0
+      ],
+      "id": "2137cc88-c695-404e-9312-fcdb6b65b5fd",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "NoqVP2NoMBFbQHKx",
+          "name": "Google Sheets Trigger OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7c11fbde-419d-4c08-880f-325c5435dbad",
+              "name": "Client ID",
+              "value": "={{ \"CL-\" + Date.now() }}",
+              "type": "string"
+            },
+            {
+              "id": "1b8a137f-9a0f-48a5-ba85-88c7d76ad8c2",
+              "name": "Status",
+              "value": "New",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "7f78c17c-9609-4adc-b984-38537e385bd5",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Welcome to ABC Consulting – Registration Confirmed",
+        "message": "=<h2>Registration Successful</h2>  <p>Dear <strong>{{ $('Google Sheets Trigger').item.json['Full Name'] }}</strong>,</p>  <p>Thank you for contacting <strong>ABC Consulting</strong>.</p>  <p>We have successfully received your request.</p>  <h3>Request Details</h3>  <ul> <li><strong>Client ID:</strong> {{ $('Edit Fields').item.json['Client ID'] }}</li> <li><strong>Service:</strong> {{ $('Google Sheets Trigger').item.json['Service Required'] }}</li> <li><strong>Status:</strong> {{ $('Edit Fields').item.json.Status }}</li> </ul>  <p>Our consulting team will review your request and contact you within <strong>24–48 business hours</strong>.</p>  <p>Thank you for choosing us.</p>  <br>  <p> Kind Regards,<br> <b>Client Success Team</b><br> ABC Consulting </p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        -16
+      ],
+      "id": "b9517058-1ab2-47aa-bf1e-522fdda1d450",
+      "name": "Send a message",
+      "webhookId": "2f4e94bf-1045-4bb1-b09e-2f8e56811d1e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "dKWw3gTw56r3D3MV",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1RmpW79GmhXdO_ErJGo82gv9B5RJdsirjhajg_t0VOhM",
+          "mode": "list",
+          "cachedResultName": "Client Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RmpW79GmhXdO_ErJGo82gv9B5RJdsirjhajg_t0VOhM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RmpW79GmhXdO_ErJGo82gv9B5RJdsirjhajg_t0VOhM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Client ID": "={{ $json['Client ID'] }}",
+            "Date": "={{ $json.Timestamp }}",
+            "Email": "={{ $json.Email }}",
+            "Physical Address": "={{ $json['Physical Address'] }}",
+            "Service Required": "={{ $json['  Service Required  '] }}",
+            "Phone Number": "={{ $json['Phone number'] }}",
+            "Comments": "={{ $json.Comments }}",
+            "Status": "={{ $json.Status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Client ID",
+              "displayName": "Client ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Physical Address",
+              "displayName": "Physical Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service Required",
+              "displayName": "Service Required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Comments",
+              "displayName": "Comments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        0
+      ],
+      "id": "dff33f70-ee2d-4921-bff0-c61e8131dced",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2c9icKRVmKo376sS",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "be8e1171-3883-4eb1-b32b-5a13120a341e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2daec7338a89162d32c4afcfd3d9725acbc9673b46f65f470cdc95d8e84a879e"
+  },
+  "nodeGroups": [],
+  "id": "hl46T5snO4dAqTbU",
+  "tags": []
+}
